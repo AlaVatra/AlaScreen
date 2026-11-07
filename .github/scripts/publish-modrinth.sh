@@ -38,15 +38,23 @@ bash "$(dirname "$0")/notes-for-loader.sh" "$LOADER" NOTES.md > "$LOADER_NOTES" 
 
 # Fabric API (P7dR8mSH) is a hard dependency of the Fabric build and irrelevant to
 # the NeoForge and Forge ones, which is the whole reason these are separate versions.
+#
+# The Fabric file is also the Quilt file: Quilt Loader reads fabric.mod.json and runs
+# the same jar, so it is tagged with both loaders rather than uploaded twice. The
+# Quilt floor (the Quilt build that provides the Fabric Loader version this jar asks
+# for) is stated in the project description, not here.
 case "$LOADER" in
     fabric)
         DEPENDENCIES='[{"project_id": "P7dR8mSH", "dependency_type": "required"}]'
+        LOADERS='["fabric", "quilt"]'
         NAME="Ala Screen $VERSION [Fabric $MC]" ;;
     neoforge)
         DEPENDENCIES='[]'
+        LOADERS='["neoforge"]'
         NAME="Ala Screen $VERSION [NeoForge $MC]" ;;
     forge)
         DEPENDENCIES='[]'
+        LOADERS='["forge"]'
         NAME="Ala Screen $VERSION [Forge $MC]" ;;
 esac
 
@@ -56,7 +64,7 @@ DATA=$(jq -n \
     --rawfile changelog "$LOADER_NOTES" \
     --arg project_id "$MODRINTH_PROJECT" \
     --arg game_version "$MC" \
-    --arg loader "$LOADER" \
+    --argjson loaders "$LOADERS" \
     --argjson dependencies "$DEPENDENCIES" \
     '{
       name: $name,
@@ -65,7 +73,7 @@ DATA=$(jq -n \
       dependencies: $dependencies,
       game_versions: [$game_version],
       version_type: $version_type,
-      loaders: [$loader],
+      loaders: $loaders,
       featured: false,
       status: "listed",
       project_id: $project_id,

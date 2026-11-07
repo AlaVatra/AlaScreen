@@ -310,6 +310,20 @@ jobs:
             echo "  id $FORGE_ID = Forge (resolved by name)"
           fi
 
+          # Quilt by its exact name too. There is no Quilt jar: Quilt Loader runs the
+          # Fabric file as it is, so that file carries the Quilt tag next to Fabric's.
+          # An id equal to another loader's would file the Fabric jar under that loader.
+          QUILT_ID=$(jq -r '[.[] | select(.name == "Quilt") | .id] | if length == 1 then .[0] else empty end' cf_versions.json)
+          if ! [[ "$QUILT_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::CurseForge has no single game version named 'Quilt'."
+            fail=1
+          elif [ "$QUILT_ID" = "$FABRIC_ID" ] || [ "$QUILT_ID" = "$NEOFORGE_ID" ] || [ "$QUILT_ID" = "$FORGE_ID" ]; then
+            echo "::error::Quilt resolved to $QUILT_ID, the id of another loader."
+            fail=1
+          else
+            echo "  id $QUILT_ID = Quilt (resolved by name)"
+          fi
+
           : > cf_ids.tsv
           for mc in $LINES; do
             MC_ID=$(jq -r --arg mc "$mc" '[.[] | select(.name == $mc and .gameVersionTypeID != 1) | .id] | if length == 1 then .[0] else empty end' cf_versions.json)
@@ -332,6 +346,7 @@ jobs:
           echo "fabric_id=$FABRIC_ID" >> "$GITHUB_OUTPUT"
           echo "neoforge_id=$NEOFORGE_ID" >> "$GITHUB_OUTPUT"
           echo "forge_id=$FORGE_ID" >> "$GITHUB_OUTPUT"
+          echo "quilt_id=$QUILT_ID" >> "$GITHUB_OUTPUT"
           echo "client_id=$CLIENT_ID" >> "$GITHUB_OUTPUT"
 
       # Re-running a tag must not upload a second copy of a file CurseForge
@@ -427,6 +442,7 @@ jobs:
           FABRIC_ID: ${{ steps.cf_ids.outputs.fabric_id }}
           NEOFORGE_ID: ${{ steps.cf_ids.outputs.neoforge_id }}
           FORGE_ID: ${{ steps.cf_ids.outputs.forge_id }}
+          QUILT_ID: ${{ steps.cf_ids.outputs.quilt_id }}
           CLIENT_ID: ${{ steps.cf_ids.outputs.client_id }}
         run: |
           fail=0
@@ -438,14 +454,15 @@ jobs:
               continue
             fi
             mc_id=$(awk -F'\t' -v m="$mc" '$1 == m {print $2}' cf_ids.tsv)
+            # The Fabric file is the Quilt file as well: Quilt runs it as it is.
             case "$loader" in
-              fabric)   loader_id="$FABRIC_ID";   label="Fabric $mc" ;;
-              neoforge) loader_id="$NEOFORGE_ID"; label="NeoForge $mc" ;;
-              forge)    loader_id="$FORGE_ID";    label="Forge $mc" ;;
+              fabric)   loader_ids="$FABRIC_ID, $QUILT_ID"; label="Fabric $mc" ;;
+              neoforge) loader_ids="$NEOFORGE_ID";          label="NeoForge $mc" ;;
+              forge)    loader_ids="$FORGE_ID";             label="Forge $mc" ;;
               *) echo "::error::unknown loader $loader"; fail=1; continue ;;
             esac
             JAR="$jar" LABEL="$label" LOADER="$loader" RELEASE_TYPE="$type" \
-              GAME_VERSIONS="[$mc_id, $loader_id, $CLIENT_ID]" \
+              GAME_VERSIONS="[$mc_id, $loader_ids, $CLIENT_ID]" \
               bash .github/scripts/publish-curseforge.sh || { echo "::error::CurseForge $name did not upload"; fail=1; }
           done
           exit $fail

@@ -53,7 +53,8 @@ it works in singleplayer, on a vanilla server, and on a server that has never
 heard of it. There is one jar per game version and loader; pick the one whose
 name matches your game (`alascreen-forge-26.3-…` for Forge on 26.3). The NeoForge
 jar for 26.3 is a beta for as long as NeoForge itself is one on that version;
-Forge is stable on both (65.1.5+ on 26.2, 66.1.0+ on 26.3).
+Forge is stable on both (65.1.5+ on 26.2, 66.1.0+ on 26.3). On Quilt, use the
+Fabric jar with Fabric API: Quilt Loader 0.30.2 or newer runs it as it is.
 
 Every loader ships the same build. Everything a player interacts with lives in
 `common` and `common-mc` and is compiled from one source by each loader, so the

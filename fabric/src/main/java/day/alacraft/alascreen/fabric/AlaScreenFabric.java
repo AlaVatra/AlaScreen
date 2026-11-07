@@ -39,6 +39,7 @@ public class AlaScreenFabric implements ClientModInitializer {
 
     private static Config config;
     private static ShareController controller;
+    private static String loaderName;
 
     @Override
     public void onInitializeClient() {
@@ -55,15 +56,16 @@ public class AlaScreenFabric implements ClientModInitializer {
         Path screenshots = loader.getGameDir().resolve("screenshots");
 
         config = Config.load(configFile);
+        loaderName = loaderName(loader);
 
-        AlaScreenApi api = buildApi(config, minecraftVersion(loader));
+        AlaScreenApi api = buildApi(config, minecraftVersion(loader), loaderName);
 
         UploadService service = new UploadService(
                 config,
                 api,
                 new UploadHistory(dataDirectory.resolve("history.json")),
                 minecraftVersion(loader),
-                "fabric");
+                loaderName);
 
         controller = new ShareController(config, service, configFile, screenshots);
 
@@ -157,9 +159,9 @@ public class AlaScreenFabric implements ClientModInitializer {
      * earlier version wrote the fallback back into it, and the next save turned
      * a self-hoster's address into ours.
      */
-    private static AlaScreenApi buildApi(Config config, String minecraftVersion) {
+    private static AlaScreenApi buildApi(Config config, String minecraftVersion, String loaderName) {
         return AlaScreenApi.builder(config.effectiveApiBaseUrl())
-                .userAgent(AlaScreenApi.userAgent(BuildInfo.version(), minecraftVersion, "fabric"))
+                .userAgent(AlaScreenApi.userAgent(BuildInfo.version(), minecraftVersion, loaderName))
                 .source(BuildInfo.sourceTag())
                 .apiToken(config.apiToken)
                 .build();
@@ -172,7 +174,25 @@ public class AlaScreenFabric implements ClientModInitializer {
                 .orElse("unknown");
     }
 
+    /**
+     * The loader this jar is running on: {@code "quilt"} or {@code "fabric"}.
+     *
+     * <p>The same jar runs on both, because Quilt Loader reads {@code fabric.mod.json}
+     * and answers the Fabric loader API itself. It names itself through that API as
+     * the mod {@code quilt_loader}, so asking for it needs no Quilt classes and works
+     * on plain Fabric too (where it is simply absent). Reported in the User-Agent and
+     * with each upload, so the site does not count Quilt players as Fabric ones.
+     */
+    private static String loaderName(FabricLoader loader) {
+        return loader.isModLoaded("quilt_loader") ? "quilt" : "fabric";
+    }
+
     public static Config config() {
         return config;
+    }
+
+    /** The loader name {@link #onInitializeClient()} found, or {@code null} before it ran. */
+    public static String loaderName() {
+        return loaderName;
     }
 }

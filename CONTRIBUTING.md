@@ -46,7 +46,7 @@ loader module is an entrypoint and a handful of lines.
   layer — `GuiGraphics` is gone, `blit` takes corners rather than a size, and
   key categories are Identifier-backed records. Verify against the jar with
   `javap` before writing against it.
-- **Both Minecraft versions, both loaders.** Build all four before sending a
+- **Both Minecraft versions, every loader.** Build all six jars before sending a
   change. Key and mouse codes are named through `InputConstants`, never written
   as numbers: 26.3 renumbered them, and a number keeps compiling while it quietly
   listens to the wrong key. A test fails the build on a numbered code.
