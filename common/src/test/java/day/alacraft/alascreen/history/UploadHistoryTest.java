@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * mod it is how {@code [copy image]} finds the picture on disk after a restart,
  * so it is checked as closely as the token.
  */
+// @implements TC-SCR-007
 class UploadHistoryTest {
 
     private static final String URL = "https://alacraft.day/en/screenshots/aB3xY9kM";

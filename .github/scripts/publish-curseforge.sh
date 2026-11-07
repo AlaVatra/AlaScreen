@@ -2,18 +2,18 @@
 #
 # Upload one loader's jar to CurseForge.
 #
-# Called twice per release, once per loader, as two files under the same project.
+# Called once per Minecraft line and loader, each a file under the same project.
 # Unlike Modrinth, CurseForge carries the loader in the numeric game-version list
-# rather than in dependencies, so the two calls differ only by that list and by
-# the label in the display name.
+# rather than in dependencies, so the calls differ only by that list, the label in
+# the display name and the changelog.
 #
 # Reads from the environment, so nothing is interpolated into this script by the
 # workflow: CURSEFORGE_TOKEN, CURSEFORGE_PROJECT, VERSION, JAR, GAME_VERSIONS,
-# LABEL.
+# LABEL, LOADER (fabric, neoforge or forge).
 
 set -uo pipefail
 
-for required in CURSEFORGE_TOKEN CURSEFORGE_PROJECT VERSION JAR GAME_VERSIONS LABEL; do
+for required in CURSEFORGE_TOKEN CURSEFORGE_PROJECT VERSION JAR GAME_VERSIONS LABEL LOADER; do
     if [ -z "${!required:-}" ]; then
         echo "::error::$required is empty"
         exit 2
@@ -33,11 +33,18 @@ esac
 [ -f "$JAR" ] || { echo "::error::no such jar: $JAR"; exit 1; }
 [ -s NOTES.md ] || { echo "::error::NOTES.md is missing or empty"; exit 1; }
 
+# This file's changelog: the shared notes plus the blocks for its loader only.
+# A Fabric file must not tell its players that Forge was added (Artem's rule,
+# 2026-11-07, first applied in Ala Logger 0.2.0).
+LOADER_NOTES="$(mktemp)"
+bash "$(dirname "$0")/notes-for-loader.sh" "$LOADER" NOTES.md > "$LOADER_NOTES" \
+    || { echo "::error::could not render the notes for $LABEL"; exit 1; }
+
 # The environment tags (Client/Server) became mandatory in 2026-07; without them
 # the upload is rejected as errorCode 1021. Do not add a Java version to this list
 # either - CurseForge rejects that with errorCode 1009.
 METADATA=$(jq -n \
-    --rawfile changelog NOTES.md \
+    --rawfile changelog "$LOADER_NOTES" \
     --arg displayName "Ala Screen $VERSION [$LABEL]" \
     --arg releaseType "$RELEASE_TYPE" --argjson gameVersions "$GAME_VERSIONS" \
     '{

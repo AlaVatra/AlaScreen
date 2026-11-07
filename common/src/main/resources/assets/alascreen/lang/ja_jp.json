@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "撮影しています...",
   "alascreen.chat.uploading": "%1$s をアップロードしています (%2$s)...",
+  "alascreen.chat.busy": "前のスクリーンショットをまだ処理中です。",
   "alascreen.chat.uploaded": "スクリーンショットをアップロードしました: ",
   "alascreen.chat.saved_local": "%1$s としても保存しました",
   "alascreen.chat.copied": "リンクをクリップボードにコピーしました。",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "このクライアントからはまだ何もアップロードされていません。",
   "alascreen.chat.list_header": "最近のアップロード:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "このアップロードの削除トークンは保存されていません。",
   "alascreen.button.open": "[開く]",
   "alascreen.button.open.hover": "ブラウザーでページを開きます",
   "alascreen.button.copy_link": "[リンクをコピー]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s から時間内に応答がありませんでした。",
   "alascreen.error.network_tls": "%1$s との安全な接続に失敗しました。",
   "alascreen.error.client_internal": "Mod の内部エラーです。ゲームのログを確認してください。",
+  "alascreen.error.no_delete_token": "このアップロードの削除トークンは保存されていません。",
   "alascreen.error.capture_failed": "画面を撮影できませんでした。",
   "alascreen.error.clipboard_unavailable": "このシステムでは画像をクリップボードにコピーできません。",
   "alascreen.error.clipboard_failed": "画像をクリップボードにコピーできませんでした。",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "塗りつぶし: 座標・名前・チャットを隠す不透明なブロック",
   "alascreen.annotate.crop": "切り抜き: 残したい部分を枠で囲みます。Shift で正方形",
   "alascreen.annotate.undo": "元に戻す (Ctrl+Z)",
+  "alascreen.annotate.redo": "やり直す (Ctrl+Y)",
   "alascreen.annotate.clear": "書き込みと切り抜きをすべて消す",
   "alascreen.error.annotate_failed": "書き込みを適用できませんでした。送信も保存もしていません。"
 }

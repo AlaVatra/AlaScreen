@@ -34,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>Two things are therefore checked here — that every locale carries the same
  * keys as English, and that every key the code actually asks for exists at all.
  */
+// @implements TC-SCR-008
 class LangCatalogTest {
 
     /**
@@ -57,7 +58,8 @@ class LangCatalogTest {
             // just the one being built, so a twin cannot hide from the check.
             Path.of("../common-mc/src/mc"),
             Path.of("../fabric/src/main/java"),
-            Path.of("../neoforge/src/main/java"));
+            Path.of("../neoforge/src/main/java"),
+            Path.of("../forge/src/main/java"));
 
     /**
      * A translation key as it appears in Java source.

@@ -43,10 +43,12 @@ includeBuild('build-logic')
 //              Fabric's: the same steps in the same order, differing only where
 //              the loaders genuinely differ. When the two drift, the mod has
 //              quietly become two mods.
+//   forge      MinecraftForge, the third: the same mirror image again (SCREEN-020).
 include('common')
 include('common-mc')
 include('fabric')
 include('neoforge')
+include('forge')
 
 // Which Minecraft line this build is for. `mc` comes from gradle.properties or
 // from -Pmc=... on the command line, and names a file in gradle/mc/ that holds

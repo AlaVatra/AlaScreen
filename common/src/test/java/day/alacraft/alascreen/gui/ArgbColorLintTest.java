@@ -46,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * does a colour the scanner cannot resolve: a gate that cannot judge has to say
  * so rather than pass.
  */
+// @implements TC-SCR-012
 class ArgbColorLintTest {
 
     /** Where the mod's own code lives, relative to this module - the list LangCatalogTest reads too. */
@@ -56,7 +57,8 @@ class ArgbColorLintTest {
             // just the one being built, so a twin cannot hide from the check.
             Path.of("../common-mc/src/mc"),
             Path.of("../fabric/src/main/java"),
-            Path.of("../neoforge/src/main/java"));
+            Path.of("../neoforge/src/main/java"),
+            Path.of("../forge/src/main/java"));
 
     /**
      * Which arguments are colours, by method name and then by argument count.

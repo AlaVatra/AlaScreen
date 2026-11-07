@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "Tomando la captura...",
   "alascreen.chat.uploading": "Subiendo %1$s (%2$s)...",
+  "alascreen.chat.busy": "Todavía se está procesando la captura anterior.",
   "alascreen.chat.uploaded": "Captura subida: ",
   "alascreen.chat.saved_local": "También guardada como %1$s",
   "alascreen.chat.copied": "Enlace copiado al portapapeles.",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "Todavía no se ha subido nada desde este cliente.",
   "alascreen.chat.list_header": "Subidas recientes:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "No se guardó ningún token de borrado para esa subida.",
   "alascreen.button.open": "[abrir]",
   "alascreen.button.open.hover": "Abrir la página en el navegador",
   "alascreen.button.copy_link": "[copiar enlace]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s no respondió a tiempo.",
   "alascreen.error.network_tls": "La conexión segura con %1$s falló.",
   "alascreen.error.client_internal": "Error interno del mod. Consulta el registro del juego.",
+  "alascreen.error.no_delete_token": "No se guardó ningún token de borrado para esa subida.",
   "alascreen.error.capture_failed": "No se pudo capturar la pantalla.",
   "alascreen.error.clipboard_unavailable": "Este sistema no puede poner una imagen en el portapapeles.",
   "alascreen.error.clipboard_failed": "No se pudo poner la imagen en el portapapeles.",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "Tapar: un bloque sólido oculta coordenadas, nombres o chat",
   "alascreen.annotate.crop": "Recortar: arrastra un marco alrededor de lo que quieres conservar. Con Mayús, cuadrado",
   "alascreen.annotate.undo": "Deshacer (Ctrl+Z)",
+  "alascreen.annotate.redo": "Rehacer (Ctrl+Y)",
   "alascreen.annotate.clear": "Quitar todas las marcas y el recorte",
   "alascreen.error.annotate_failed": "No se pudieron aplicar las marcas. No se envió ni se guardó nada."
 }

@@ -9,8 +9,8 @@ welcome.
 Requires **JDK 25** — Minecraft 26.x will not start on anything older.
 
 ```bash
-./gradlew :fabric:build :neoforge:build            # both loaders, Minecraft 26.2
-./gradlew :fabric:build :neoforge:build -Pmc=26.3  # both loaders, Minecraft 26.3
+./gradlew :fabric:build :neoforge:build :forge:build            # every loader, Minecraft 26.2
+./gradlew :fabric:build :neoforge:build :forge:build -Pmc=26.3  # every loader, Minecraft 26.3
 ./gradlew :common:test                             # unit tests, no game needed
 ./gradlew :fabric:runClient                        # dev client (-Pmc=26.3 for the other version)
 ```
@@ -27,7 +27,8 @@ on 26.3 cannot be opened on 26.2 again.
 | `common` | HTTP, multipart, config, history, locale mapping | no |
 | `common-mc` | capture, the confirmation screen, chat, the whole flow | yes, via NeoForm |
 | `fabric` | entrypoint, key binding, client command, one mixin | yes |
-| `neoforge` | the same, for the other loader | yes |
+| `neoforge` | the same, for NeoForge | yes |
+| `forge` | the same, for Forge | yes |
 
 `common` and `common-mc` are consumed as **source**, so each loader recompiles
 them with its own toolchain. Write a feature once, in the shared module; a

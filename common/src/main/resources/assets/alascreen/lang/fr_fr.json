@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "Capture en cours...",
   "alascreen.chat.uploading": "Envoi de %1$s (%2$s)...",
+  "alascreen.chat.busy": "La capture précédente est encore en cours.",
   "alascreen.chat.uploaded": "Capture envoyée : ",
   "alascreen.chat.saved_local": "Également enregistrée sous %1$s",
   "alascreen.chat.copied": "Lien copié dans le presse-papiers.",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "Rien n'a encore été envoyé depuis ce client.",
   "alascreen.chat.list_header": "Envois récents :",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "Aucun jeton de suppression n'a été enregistré pour cet envoi.",
   "alascreen.button.open": "[ouvrir]",
   "alascreen.button.open.hover": "Ouvrir la page dans le navigateur",
   "alascreen.button.copy_link": "[copier le lien]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s n'a pas répondu à temps.",
   "alascreen.error.network_tls": "La connexion sécurisée à %1$s a échoué.",
   "alascreen.error.client_internal": "Erreur interne du mod. Consultez le journal du jeu.",
+  "alascreen.error.no_delete_token": "Aucun jeton de suppression n'a été enregistré pour cet envoi.",
   "alascreen.error.capture_failed": "Impossible de capturer l'écran.",
   "alascreen.error.clipboard_unavailable": "Ce système ne peut pas mettre une image dans le presse-papiers.",
   "alascreen.error.clipboard_failed": "Impossible de mettre l'image dans le presse-papiers.",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "Masquer : un bloc plein cache coordonnées, pseudos ou chat",
   "alascreen.annotate.crop": "Rogner : tracez un cadre autour de ce qu'il faut garder. Maj pour un carré",
   "alascreen.annotate.undo": "Annuler (Ctrl+Z)",
+  "alascreen.annotate.redo": "Rétablir (Ctrl+Y)",
   "alascreen.annotate.clear": "Retirer toutes les annotations et le rognage",
   "alascreen.error.annotate_failed": "Impossible d'appliquer les annotations. Rien n'a été envoyé ni enregistré."
 }

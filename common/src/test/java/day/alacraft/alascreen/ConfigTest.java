@@ -31,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>The rule this class is built around: a broken config never stops the game.
  * Every test here is a way a player could plausibly break it.
  */
+// @implements TC-SCR-006
 class ConfigTest {
 
     @TempDir
@@ -148,7 +149,8 @@ class ConfigTest {
         List<String> offenders = new ArrayList<>();
 
         for (Path root : List.of(Path.of("src/main/java"), Path.of("../common-mc/src/main/java"),
-                Path.of("../common-mc/src/mc"), Path.of("../fabric/src/main/java"), Path.of("../neoforge/src/main/java"))) {
+                Path.of("../common-mc/src/mc"), Path.of("../fabric/src/main/java"), Path.of("../neoforge/src/main/java"),
+                Path.of("../forge/src/main/java"))) {
             try (Stream<Path> files = Files.walk(root)) {
                 for (Path file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
                     String name = file.getFileName().toString();
@@ -162,8 +164,9 @@ class ConfigTest {
             }
         }
 
-        assertTrue(scanned.contains("AlaScreenFabric.java") && scanned.contains("AlaScreenNeoForge.java"),
-                "both entrypoints have to be among the files read, or this proves nothing: " + scanned);
+        assertTrue(scanned.contains("AlaScreenFabric.java") && scanned.contains("AlaScreenNeoForge.java")
+                        && scanned.contains("AlaScreenForge.java"),
+                "every entrypoint has to be among the files read, or this proves nothing: " + scanned);
         assertEquals(List.of(), offenders,
                 "apiBaseUrl is the player's value; a fallback belongs in effectiveApiBaseUrl(), never in the field");
     }

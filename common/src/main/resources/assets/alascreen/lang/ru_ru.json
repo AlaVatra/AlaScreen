@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "Делаю снимок...",
   "alascreen.chat.uploading": "Загружаю %1$s (%2$s)...",
+  "alascreen.chat.busy": "Предыдущий скриншот ещё обрабатывается.",
   "alascreen.chat.uploaded": "Скриншот загружен: ",
   "alascreen.chat.saved_local": "Также сохранён как %1$s",
   "alascreen.chat.copied": "Ссылка скопирована в буфер обмена.",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "С этого клиента пока ничего не загружено.",
   "alascreen.chat.list_header": "Последние загрузки:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "Для этой загрузки не сохранён токен удаления.",
   "alascreen.button.open": "[открыть]",
   "alascreen.button.open.hover": "Открыть страницу в браузере",
   "alascreen.button.copy_link": "[копировать ссылку]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s не ответил вовремя.",
   "alascreen.error.network_tls": "Защищённое соединение с %1$s не установилось.",
   "alascreen.error.client_internal": "Внутренняя ошибка мода. Загляните в лог игры.",
+  "alascreen.error.no_delete_token": "Для этой загрузки не сохранён токен удаления.",
   "alascreen.error.capture_failed": "Не удалось снять экран.",
   "alascreen.error.clipboard_unavailable": "Эта система не умеет класть картинку в буфер обмена.",
   "alascreen.error.clipboard_failed": "Не удалось положить картинку в буфер обмена.",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "Замазка: сплошной блок скрывает координаты, ники или чат",
   "alascreen.annotate.crop": "Обрезка: обведите рамкой то, что оставить. С Shift — квадрат",
   "alascreen.annotate.undo": "Отменить (Ctrl+Z)",
+  "alascreen.annotate.redo": "Вернуть (Ctrl+Y)",
   "alascreen.annotate.clear": "Убрать все пометки и обрезку",
   "alascreen.error.annotate_failed": "Не удалось наложить пометки. Ничего не отправлено и не сохранено."
 }

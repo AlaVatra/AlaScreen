@@ -18,13 +18,14 @@ import java.util.function.Consumer;
  *
  * <p>One of these per loader, and that is deliberate rather than a shortcut.
  * Sharing the class would mean putting the Mixin library on the classpath of the
- * module whose entire point is that no loader is on it — and the two loaders
+ * module whose entire point is that no loader is on it — and the loaders
  * process mixins differently enough (config format, annotation processing,
- * refmaps) that the shared version would be a guess about both.
+ * refmaps; Forge even declares the config in the jar manifest) that the shared
+ * version would be a guess about all of them.
  *
  * <p>What matters is that it stays this thin. Everything the injection actually
- * DOES lives in {@link ScreenshotHook}, shared: the NeoForge copy of this file
- * differs by its package and nothing else, so a fix to the behaviour is written
+ * DOES lives in {@link ScreenshotHook}, shared: the three copies of this file
+ * differ by their package and nothing else, so a fix to the behaviour is written
  * once regardless.
  *
  * <p><b>Why this injection point.</b> The message and the file name are built

@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * subtly malformed comes back as a 422 from the site, with no stack trace and
  * nothing in the game log to say which of the six parts was wrong.
  */
+// @implements TC-SCR-004
 class MultipartTest {
 
     private static final byte[] PNG_MAGIC = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};

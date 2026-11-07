@@ -48,18 +48,20 @@ picture itself.
 
 ## Status
 
-Minecraft **26.2 and 26.3**, **Fabric and NeoForge**, client-side only — it
-works in singleplayer, on a vanilla server, and on a server that has never heard
-of it. There is one jar per game version and loader; pick the one whose name
-matches your game (`alascreen-fabric-26.3-…` for Fabric on 26.3). The NeoForge
-jar for 26.3 is a beta for as long as NeoForge itself is one on that version.
+Minecraft **26.2 and 26.3**, **Fabric, NeoForge and Forge**, client-side only —
+it works in singleplayer, on a vanilla server, and on a server that has never
+heard of it. There is one jar per game version and loader; pick the one whose
+name matches your game (`alascreen-forge-26.3-…` for Forge on 26.3). The NeoForge
+jar for 26.3 is a beta for as long as NeoForge itself is one on that version;
+Forge is stable on both (65.1.5+ on 26.2, 66.1.0+ on 26.3).
 
-Both loaders ship the same build. Everything a player interacts with lives in
+Every loader ships the same build. Everything a player interacts with lives in
 `common` and `common-mc` and is compiled from one source by each loader, so the
-two entrypoints are thin adapters rather than two implementations: they differ
+entrypoints are thin adapters rather than separate implementations: they differ
 only where the loaders themselves differ — where the game directory comes from,
 how a key binding is registered, which command-source type the dispatcher
-carries. A check in CI compares them on every push, because the way this
+carries, and where the mixin config is declared (Forge reads it from the jar
+manifest). A check in CI compares them on every push, because the way this
 arrangement fails is not a build error but a forgotten call on one side.
 
 ## Layout
@@ -69,7 +71,8 @@ arrangement fails is not a build error but a forgotten call on one side.
 | `common` | HTTP, multipart, config, history, locale mapping | no |
 | `common-mc` | capture, the confirmation screen, chat components, the flow | yes, via NeoForm |
 | `fabric` | entrypoint, key binding, mixin | yes |
-| `neoforge` | the same, for the other loader | yes |
+| `neoforge` | the same, for NeoForge | yes |
+| `forge` | the same, for Forge | yes |
 
 `common` and `common-mc` are consumed as **source**, so every loader recompiles
 them with its own toolchain — one body of logic, no shading, no intermediate
@@ -80,15 +83,15 @@ artifact.
 Requires JDK 25.
 
 ```bash
-./gradlew :fabric:build :neoforge:build            # Minecraft 26.2, jars in <loader>/build/libs/
-./gradlew :fabric:build :neoforge:build -Pmc=26.3  # the same for Minecraft 26.3
-./gradlew :common:test                             # unit tests, no game needed
-./gradlew :fabric:runClient -Pmc=26.3              # dev client (or :neoforge:runClient)
+./gradlew :fabric:build :neoforge:build :forge:build            # Minecraft 26.2, jars in <loader>/build/libs/
+./gradlew :fabric:build :neoforge:build :forge:build -Pmc=26.3  # the same for Minecraft 26.3
+./gradlew :common:test                                          # unit tests, no game needed
+./gradlew :fabric:runClient -Pmc=26.3                           # dev client (or :neoforge: / :forge:runClient)
 python3 tools/loader_parity_check.py               # the entrypoints still agree
 ```
 
 One source tree builds every Minecraft version the mod supports. Each version
-is a file in `gradle/mc/` holding its Minecraft, Fabric and NeoForge versions,
+is a file in `gradle/mc/` holding its Minecraft, Fabric, NeoForge and Forge versions,
 and `-Pmc=<version>` picks one (26.2 by default). A jar is built per version
 because the key and mouse codes are compiled in, and 26.3 numbers them
 differently. The little code that has to differ lives in
@@ -110,6 +113,7 @@ layer, so that file is not optional reading.
 | `copyLinkToClipboard` | `true` | Put the link on the clipboard when it arrives |
 | `saveLocalCopy` | `true` | Also keep the file in `screenshots/` |
 | `persistHistory` | `true` | Remember upload ids and delete tokens across restarts |
+| `toastAfterCapture` | `true` | After F2, show a small preview in the corner: press the Ala Screen key while it is up to check and share that shot |
 
 The key binding defaults to **F7** — next to the screenshot key it belongs with,
 and free in 26.2 and 26.3 (F6 is not: it opens the debug options). Rebind it under

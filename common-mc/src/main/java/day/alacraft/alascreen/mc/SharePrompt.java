@@ -141,6 +141,15 @@ public final class SharePrompt {
             return;
         }
 
+        // Any open screen - inventory, pause, chat - takes the plaque down. Its
+        // whole message is "press the key", and the key is only polled while no
+        // screen is open, so over a screen it promises what cannot happen. The
+        // chat line keeps its [share] for later.
+        // 26.2 moved the open screen onto Gui (Gui.screen(), checked by javap on 26.2 and 26.3).
+        if (minecraft.gui != null && minecraft.gui.screen() != null) {
+            dismiss();
+        }
+
         boolean gone = toast == null
                 || toast.hasFinished()
                 || !stillQueuedOrVisible(minecraft)

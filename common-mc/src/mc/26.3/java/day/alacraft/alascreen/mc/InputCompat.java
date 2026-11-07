@@ -37,6 +37,13 @@ public final class InputCompat {
      * {@code shortcutKey() == 99}); {@code key()} here is the physical position.
      */
     public static boolean isUndo(KeyEvent event) {
-        return event.hasControlDown() && event.shortcutKey() == InputConstants.KEYCODE_Z;
+        return event.hasControlDown() && !event.hasShiftDown() && event.shortcutKey() == InputConstants.KEYCODE_Z;
+    }
+
+    /** Ctrl+Y or Ctrl+Shift+Z, by letter like undo: both spellings are common, and each is someone's habit. */
+    public static boolean isRedo(KeyEvent event) {
+        return event.hasControlDown()
+                && (event.shortcutKey() == InputConstants.KEYCODE_Y
+                || event.hasShiftDown() && event.shortcutKey() == InputConstants.KEYCODE_Z);
     }
 }

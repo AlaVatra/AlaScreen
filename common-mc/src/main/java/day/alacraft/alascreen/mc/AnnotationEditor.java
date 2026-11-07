@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import day.alacraft.alascreen.AlaScreen;
 import day.alacraft.alascreen.annotate.Crop;
+import day.alacraft.alascreen.annotate.EditHistory;
 import day.alacraft.alascreen.annotate.Markup;
 import day.alacraft.alascreen.annotate.Rasterizer;
 import day.alacraft.alascreen.annotate.Stroke;
@@ -22,8 +23,6 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -94,6 +93,9 @@ final class AnnotationEditor {
             "..#.......", ".##.......", "#######...", ".##....#..", "..#.....#.",
             ".........#", ".........#", "........#.", "......##..", "..####...."};
 
+    /** The undo arrow, mirrored. */
+    private static final String[] REDO_ICON = mirrored(UNDO_ICON);
+
     private static final String[] CLEAR_ICON = {
             "##......##", "###....###", ".###..###.", "..######..", "...####...",
             "...####...", "..######..", ".###..###.", "###....###", "##......##"};
@@ -110,16 +112,14 @@ final class AnnotationEditor {
     /** How far from a crop edge, in GUI pixels, still grabs it. */
     private static final int REACH = 4;
 
-    /** One entry per action, so Ctrl+Z undoes a crop as readily as an arrow. */
-    private sealed interface Edit {
-    }
-
-    private record Drawn(Stroke stroke) implements Edit {
-    }
-
-    /** @param before null when there was no crop */
-    private record Cropped(Crop before) implements Edit {
-    }
+    /**
+     * The tools in the order of their buttons and of the digit keys: 1 to 4 pick
+     * a drawing tool, 5 the crop. Named constants, never numbers - 26.3
+     * renumbered every key (rule 43).
+     */
+    private static final Tool[] DIGIT_TOOLS = {Tool.ARROW, Tool.FRAME, Tool.PEN, Tool.REDACT};
+    private static final int[] DIGIT_KEYS = {
+            InputConstants.KEY_1, InputConstants.KEY_2, InputConstants.KEY_3, InputConstants.KEY_4, InputConstants.KEY_5};
 
     private final Minecraft minecraft;
     private final Identifier overlayId;
@@ -128,17 +128,14 @@ final class AnnotationEditor {
     private final int sourceWidth;
     private final int sourceHeight;
 
-    private final List<Stroke> strokes = new ArrayList<>();
-    private final List<Edit> history = new ArrayList<>();
+    /** The marks and the crop, with undo and redo. */
+    private final EditHistory edits = new EditHistory();
     private List<Stroke.Point> drawing;
     private Tool tool = Tool.ARROW;
     private boolean cropping;
     private int colour = PALETTE[0];
     private int widthIndex = 1;
     private boolean open;
-
-    /** Null when the whole frame is kept. */
-    private Crop crop;
 
     /** While a crop drag is under way: the crop it started from, how, where, and what it shows now. */
     private Crop cropStart;
@@ -151,7 +148,9 @@ final class AnnotationEditor {
     private final Map<Tool, Button> toolButtons = new EnumMap<>(Tool.class);
     private Button cropButton;
     private Button undo;
+    private Button redo;
     private Button clear;
+    private Font font;
 
     private int screenWidth;
     private int dockX;
@@ -176,6 +175,7 @@ final class AnnotationEditor {
     /** Build the widgets. Called from every {@code init}, so a resize lays the panel out again. */
     void init(int screenWidth, int top, Font font, Consumer<Button> add) {
         this.screenWidth = screenWidth;
+        this.font = font;
         dockX = screenWidth - 8 - DOCK_WIDTH;
         dockY = top;
 
@@ -184,20 +184,24 @@ final class AnnotationEditor {
         int y = dockY + PAD;
 
         toolButtons.clear();
-        add.accept(toolButton(Tool.ARROW, "alascreen.annotate.arrow", left, y));
-        add.accept(toolButton(Tool.FRAME, "alascreen.annotate.frame", right, y));
+        add.accept(toolButton(Tool.ARROW, "alascreen.annotate.arrow", 1, left, y));
+        add.accept(toolButton(Tool.FRAME, "alascreen.annotate.frame", 2, right, y));
         y += BUTTON + GAP;
-        add.accept(toolButton(Tool.PEN, "alascreen.annotate.pen", left, y));
-        add.accept(toolButton(Tool.REDACT, "alascreen.annotate.redact", right, y));
+        add.accept(toolButton(Tool.PEN, "alascreen.annotate.pen", 3, left, y));
+        add.accept(toolButton(Tool.REDACT, "alascreen.annotate.redact", 4, right, y));
         y += BUTTON + GAP;
-        cropButton = iconButton("alascreen.annotate.crop", left, y, button -> cropping = true);
+        cropButton = iconButton(withDigit("alascreen.annotate.crop", 5), left, y, button -> cropping = true);
+        // Beside the crop rather than in a row of its own: the panel keeps the
+        // height it had before redo existed, so nothing moves on a small window.
+        clear = iconButton(Component.translatable("alascreen.annotate.clear"), right, y, button -> clearAll());
         add.accept(cropButton);
+        add.accept(clear);
         y += BUTTON + SECTION;
 
-        undo = iconButton("alascreen.annotate.undo", left, y, button -> undoLast());
-        clear = iconButton("alascreen.annotate.clear", right, y, button -> clearAll());
+        undo = iconButton(Component.translatable("alascreen.annotate.undo"), left, y, button -> undoLast());
+        redo = iconButton(Component.translatable("alascreen.annotate.redo"), right, y, button -> redoLast());
         add.accept(undo);
-        add.accept(clear);
+        add.accept(redo);
         y += BUTTON + SECTION;
 
         swatchY = y;
@@ -214,31 +218,45 @@ final class AnnotationEditor {
     }
 
     Markup markup() {
-        return new Markup(strokes, Optional.ofNullable(crop));
+        return edits.markup();
     }
 
     /** The crop the player sees right now, mid-drag included; null for none. */
     Crop visibleCrop() {
-        return cropDragging ? cropLive : crop;
+        return cropDragging ? cropLive : edits.crop();
     }
 
-    private Button toolButton(Tool target, String tooltipKey, int x, int y) {
-        Button button = Button.builder(Component.empty(), pressed -> {
-                    tool = target;
-                    cropping = false;
-                })
-                .bounds(x, y, BUTTON, BUTTON)
-                .tooltip(Tooltip.create(Component.translatable(tooltipKey)))
-                .build();
+    private Button toolButton(Tool target, String tooltipKey, int digit, int x, int y) {
+        Button button = iconButton(withDigit(tooltipKey, digit), x, y, pressed -> {
+            tool = target;
+            cropping = false;
+        });
         toolButtons.put(target, button);
         return button;
     }
 
-    private static Button iconButton(String tooltipKey, int x, int y, Button.OnPress action) {
+    /**
+     * The tooltip with its key in brackets, appended rather than translated: a
+     * digit reads the same in every language, so fourteen copies of each
+     * tooltip would only be fourteen chances to get one wrong.
+     */
+    private static Component withDigit(String tooltipKey, int digit) {
+        return Component.translatable(tooltipKey).append(Component.literal(" [" + digit + "]"));
+    }
+
+    private static Button iconButton(Component tooltip, int x, int y, Button.OnPress action) {
         return Button.builder(Component.empty(), action)
                 .bounds(x, y, BUTTON, BUTTON)
-                .tooltip(Tooltip.create(Component.translatable(tooltipKey)))
+                .tooltip(Tooltip.create(tooltip))
                 .build();
+    }
+
+    private static String[] mirrored(String[] rows) {
+        String[] result = new String[rows.length];
+        for (int i = 0; i < rows.length; i++) {
+            result[i] = new StringBuilder(rows[i]).reverse().toString();
+        }
+        return result;
     }
 
     private Component toggleLabel() {
@@ -253,7 +271,11 @@ final class AnnotationEditor {
     }
 
     private void toggle(Font font) {
-        open = !open;
+        setOpen(!open, font);
+    }
+
+    private void setOpen(boolean value, Font font) {
+        open = value;
         drawing = null;
         cropFrom = null;
         cropDragging = false;
@@ -263,34 +285,68 @@ final class AnnotationEditor {
     }
 
     private void undoLast() {
-        if (history.isEmpty()) {
-            return;
+        if (edits.undo()) {
+            changed();
         }
+    }
 
-        switch (history.removeLast()) {
-            // Strokes are only ever appended, so the newest Drawn is the last stroke.
-            case Drawn drawn -> strokes.removeLast();
-            case Cropped cropped -> crop = cropped.before();
+    private void redoLast() {
+        if (edits.redo()) {
+            changed();
         }
-
-        changed();
     }
 
     /** Marks and crop both: "start over" should leave the picture as it was taken. */
     private void clearAll() {
-        strokes.clear();
-        history.clear();
-        crop = null;
+        edits.clear();
         changed();
     }
 
     /** Ctrl+Z. Works with the panel folded too: the marks and the crop are still on the picture. */
     boolean undoKey() {
-        if (history.isEmpty()) {
+        if (!edits.canUndo()) {
             return false;
         }
         undoLast();
         return true;
+    }
+
+    /** Ctrl+Y or Ctrl+Shift+Z. Folded or not, like undo. */
+    boolean redoKey() {
+        if (!edits.canRedo()) {
+            return false;
+        }
+        redoLast();
+        return true;
+    }
+
+    /**
+     * 1 to 5 pick a tool, in the order of the buttons. The panel opens if it was
+     * folded: a player who presses 2 means "frame", and a tool picked behind a
+     * closed panel would draw with nothing on screen saying which one it is.
+     *
+     * <p>Compared with {@code key()}, the key's position, the way vanilla
+     * compares its hotbar keys: the digit row is where the hand already goes
+     * for 1 to 9, whatever the layout prints on it.
+     *
+     * @return false for any other key, which then goes on to the screen
+     */
+    boolean digitKey(int key) {
+        for (int i = 0; i < DIGIT_KEYS.length; i++) {
+            if (DIGIT_KEYS[i] == key) {
+                if (!open) {
+                    setOpen(true, font);
+                }
+                if (i < DIGIT_TOOLS.length) {
+                    tool = DIGIT_TOOLS[i];
+                    cropping = false;
+                } else {
+                    cropping = true;
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     private void changed() {
@@ -304,9 +360,11 @@ final class AnnotationEditor {
         }
         cropButton.visible = open;
         undo.visible = open;
+        redo.visible = open;
         clear.visible = open;
-        undo.active = !history.isEmpty();
-        clear.active = !strokes.isEmpty() || crop != null;
+        undo.active = edits.canUndo();
+        redo.active = edits.canRedo();
+        clear.active = edits.hasMarksOrCrop();
     }
 
     // ---- input ----
@@ -360,6 +418,7 @@ final class AnnotationEditor {
             return false;
         }
 
+        Crop crop = edits.crop();
         Stroke.Point at = point(x, y, preview);
         cropHandle = crop == null ? null
                 : crop.handleAt((x - preview[0]) / preview[2], (y - preview[1]) / preview[3],
@@ -433,8 +492,7 @@ final class AnnotationEditor {
                 && stroke.points().getFirst().equals(stroke.points().getLast());
 
         if (!empty) {
-            strokes.add(stroke);
-            history.add(new Drawn(stroke));
+            edits.draw(stroke);
         }
 
         changed();
@@ -449,6 +507,7 @@ final class AnnotationEditor {
      * the other way round on a small window.
      */
     private void finishCrop() {
+        Crop crop = edits.crop();
         Crop result = cropDragging ? cropLive : crop;
 
         cropFrom = null;
@@ -466,11 +525,7 @@ final class AnnotationEditor {
             result = null;
         }
 
-        if (!Objects.equals(result, crop)) {
-            history.add(new Cropped(crop));
-            crop = result;
-        }
-
+        edits.crop(result);
         changed();
     }
 
@@ -552,6 +607,7 @@ final class AnnotationEditor {
         }
 
         icon(graphics, UNDO_ICON, undo.getX() + 5, undo.getY() + 5, undo.active);
+        icon(graphics, REDO_ICON, redo.getX() + 5, redo.getY() + 5, redo.active);
         icon(graphics, CLEAR_ICON, clear.getX() + 5, clear.getY() + 5, clear.active);
 
         for (int i = 0; i < PALETTE.length; i++) {
@@ -607,7 +663,7 @@ final class AnnotationEditor {
      * be three pixels thick at its thinnest and look nothing like the upload.
      */
     void extractOverlay(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
-        if (strokes.isEmpty() && drawing == null) {
+        if (edits.strokes().isEmpty() && drawing == null) {
             return;
         }
 
@@ -629,7 +685,7 @@ final class AnnotationEditor {
             pixels.fillRect(0, 0, pixelWidth, pixelHeight, 0);
 
             ImageCanvas canvas = new ImageCanvas(pixels);
-            Rasterizer.paint(canvas, strokes);
+            Rasterizer.paint(canvas, edits.strokes());
             if (drawing != null) {
                 Rasterizer.paint(canvas, current());
             }

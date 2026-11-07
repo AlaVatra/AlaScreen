@@ -95,7 +95,15 @@ public enum ApiErrorCode {
     TLS("network_tls"),
 
     /** A bug on this side. If a player ever sees this, we wrote it wrong. */
-    INTERNAL("client_internal");
+    INTERNAL("client_internal"),
+
+    /**
+     * A delete asked for an upload this client holds no delete token for. Never
+     * sent: without a token there is nothing to send. Its own code because the
+     * site's {@link #INVALID_TOKEN} would tell the player to fix their API token
+     * in the config, which has nothing to do with it.
+     */
+    NO_DELETE_TOKEN("no_delete_token");
 
     private final String wireName;
 

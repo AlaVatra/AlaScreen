@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Carried over from Ala Logger together with the class, as a class and its tests travel together. */
+// @implements TC-SCR-007
 class AtomicFilesTest {
 
     @TempDir

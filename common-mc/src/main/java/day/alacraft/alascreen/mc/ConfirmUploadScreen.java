@@ -307,6 +307,15 @@ public final class ConfirmUploadScreen extends Screen {
             return true;
         }
 
+        if (InputCompat.isRedo(event) && editor.redoKey()) {
+            return true;
+        }
+
+        // A bare digit only: Ctrl+1 and the like stay whatever the game makes of them.
+        if (!event.hasControlDown() && !event.hasShiftDown() && !event.hasAltDown() && editor.digitKey(event.key())) {
+            return true;
+        }
+
         return super.keyPressed(event);
     }
 

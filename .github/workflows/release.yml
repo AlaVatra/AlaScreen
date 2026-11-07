@@ -137,13 +137,13 @@ jobs:
         run: |
           for mc in $LINES; do
             echo "::group::Minecraft $mc"
-            ./gradlew :fabric:build :neoforge:build -Pmc="$mc" --no-daemon
+            ./gradlew :fabric:build :neoforge:build :forge:build -Pmc="$mc" --no-daemon
             echo "::endgroup::"
           done
 
-      # The entrypoints are the only code written twice. Nothing else notices
-      # when one stops calling a shared step - both jars still build and both
-      # still run, the loader that lost the call just quietly does less.
+      # The entrypoints are the only code written once per loader. Nothing else
+      # notices when one stops calling a shared step - every jar still builds and
+      # still runs, the loader that lost the call just quietly does less.
       - name: Loader parity
         run: python3 tools/loader_parity_check.py
 
@@ -158,7 +158,8 @@ jobs:
       # not look at.
       #
       # The NeoForge file of a line whose NeoForge is only a beta is published
-      # as a beta; everything else as a release.
+      # as a beta; everything else as a release - Forge included, which is
+      # stable on both lines (65.1.5 and 66.1.0 are recommended builds).
       - name: Verify the artifacts
         id: artifact
         env:
@@ -168,7 +169,7 @@ jobs:
           : > targets.tsv
           for mc in $LINES; do
             neoforge_version=$(grep '^neoforge_version=' "gradle/mc/$mc.properties" | cut -d= -f2 | tr -d '[:space:]')
-            for loader in fabric neoforge; do
+            for loader in fabric neoforge forge; do
               bash .github/scripts/verify-artifact.sh "$VERSION" . "$loader" "$mc"
               type=release
               if [ "$loader" = neoforge ]; then
@@ -251,8 +252,8 @@ jobs:
       # release before the second line used - a resolver that disagrees with a
       # known answer is not trusted with an unknown one.
       #
-      # No Server tag, deliberately. This mod declares itself client-only in both
-      # fabric.mod.json and neoforge.mods.toml - it hooks the player's own
+      # No Server tag, deliberately. This mod declares itself client-only in
+      # fabric.mod.json, neoforge.mods.toml and mods.toml - it hooks the player's own
       # screenshot key and uploads from their machine, and does nothing at all on
       # a server. Tagging it Server would put it in front of server admins
       # filtering for exactly that, who would install it and get nothing.
@@ -295,6 +296,20 @@ jobs:
             echo "  id $NEOFORGE_ID = NeoForge (resolved by name)"
           fi
 
+          # Forge by its EXACT name, for the same reason - and exact matters more
+          # here: "Forge" is a substring of "NeoForge", so any looser match would
+          # tag the Forge jar as NeoForge or find two entries.
+          FORGE_ID=$(jq -r '[.[] | select(.name == "Forge") | .id] | if length == 1 then .[0] else empty end' cf_versions.json)
+          if ! [[ "$FORGE_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::CurseForge has no single game version named 'Forge'."
+            fail=1
+          elif [ "$FORGE_ID" = "$NEOFORGE_ID" ]; then
+            echo "::error::Forge and NeoForge resolved to the same id $FORGE_ID."
+            fail=1
+          else
+            echo "  id $FORGE_ID = Forge (resolved by name)"
+          fi
+
           : > cf_ids.tsv
           for mc in $LINES; do
             MC_ID=$(jq -r --arg mc "$mc" '[.[] | select(.name == $mc and .gameVersionTypeID != 1) | .id] | if length == 1 then .[0] else empty end' cf_versions.json)
@@ -316,6 +331,7 @@ jobs:
 
           echo "fabric_id=$FABRIC_ID" >> "$GITHUB_OUTPUT"
           echo "neoforge_id=$NEOFORGE_ID" >> "$GITHUB_OUTPUT"
+          echo "forge_id=$FORGE_ID" >> "$GITHUB_OUTPUT"
           echo "client_id=$CLIENT_ID" >> "$GITHUB_OUTPUT"
 
       # Re-running a tag must not upload a second copy of a file CurseForge
@@ -354,8 +370,11 @@ jobs:
             echo "CurseForge $name already published: $(jq -r --arg n "$name" 'any(.files[]; .name == $n)' cfwidget.json)"
           done < targets.tsv
 
-      # One release for every line and loader: the notes are the same, and a
-      # player picks the jar for their game from its name. Not marked as a
+      # One release for every line and loader: it carries the full notes, every
+      # loader's blocks included (the markers are HTML comments, so they do not
+      # show), and a player picks the jar for their game from its name. The
+      # per-file changelogs on CurseForge and Modrinth are filtered per loader by
+      # notes-for-loader.sh. Not marked as a
       # prerelease even when a NeoForge file is a beta - that would take the
       # release off "latest" for the lines whose files are stable.
       - name: GitHub Release
@@ -407,6 +426,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           FABRIC_ID: ${{ steps.cf_ids.outputs.fabric_id }}
           NEOFORGE_ID: ${{ steps.cf_ids.outputs.neoforge_id }}
+          FORGE_ID: ${{ steps.cf_ids.outputs.forge_id }}
           CLIENT_ID: ${{ steps.cf_ids.outputs.client_id }}
         run: |
           fail=0
@@ -418,12 +438,13 @@ jobs:
               continue
             fi
             mc_id=$(awk -F'\t' -v m="$mc" '$1 == m {print $2}' cf_ids.tsv)
-            if [ "$loader" = fabric ]; then
-              loader_id="$FABRIC_ID"; label="Fabric $mc"
-            else
-              loader_id="$NEOFORGE_ID"; label="NeoForge $mc"
-            fi
-            JAR="$jar" LABEL="$label" RELEASE_TYPE="$type" \
+            case "$loader" in
+              fabric)   loader_id="$FABRIC_ID";   label="Fabric $mc" ;;
+              neoforge) loader_id="$NEOFORGE_ID"; label="NeoForge $mc" ;;
+              forge)    loader_id="$FORGE_ID";    label="Forge $mc" ;;
+              *) echo "::error::unknown loader $loader"; fail=1; continue ;;
+            esac
+            JAR="$jar" LABEL="$label" LOADER="$loader" RELEASE_TYPE="$type" \
               GAME_VERSIONS="[$mc_id, $loader_id, $CLIENT_ID]" \
               bash .github/scripts/publish-curseforge.sh || { echo "::error::CurseForge $name did not upload"; fail=1; }
           done

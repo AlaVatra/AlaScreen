@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "Capturando a tela...",
   "alascreen.chat.uploading": "Enviando %1$s (%2$s)...",
+  "alascreen.chat.busy": "A captura anterior ainda está sendo processada.",
   "alascreen.chat.uploaded": "Captura de tela enviada: ",
   "alascreen.chat.saved_local": "Também salva como %1$s",
   "alascreen.chat.copied": "Link copiado para a área de transferência.",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "Nada foi enviado a partir deste cliente ainda.",
   "alascreen.chat.list_header": "Envios recentes:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "Nenhum token de exclusão foi salvo para esse envio.",
   "alascreen.button.open": "[abrir]",
   "alascreen.button.open.hover": "Abrir a página no navegador",
   "alascreen.button.copy_link": "[copiar link]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s não respondeu a tempo.",
   "alascreen.error.network_tls": "A conexão segura com %1$s falhou.",
   "alascreen.error.client_internal": "Algo deu errado dentro do mod. Verifique o log do jogo.",
+  "alascreen.error.no_delete_token": "Nenhum token de exclusão foi salvo para esse envio.",
   "alascreen.error.capture_failed": "Não foi possível capturar a tela.",
   "alascreen.error.clipboard_unavailable": "Este sistema não consegue colocar uma imagem na área de transferência.",
   "alascreen.error.clipboard_failed": "Não foi possível colocar a imagem na área de transferência.",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "Cobrir: um bloco sólido esconde coordenadas, nomes ou chat",
   "alascreen.annotate.crop": "Recortar: arraste uma moldura em volta do que quer manter. Com Shift, quadrado",
   "alascreen.annotate.undo": "Desfazer (Ctrl+Z)",
+  "alascreen.annotate.redo": "Refazer (Ctrl+Y)",
   "alascreen.annotate.clear": "Remover todas as marcações e o recorte",
   "alascreen.error.annotate_failed": "Não foi possível aplicar as marcações. Nada foi enviado nem salvo."
 }

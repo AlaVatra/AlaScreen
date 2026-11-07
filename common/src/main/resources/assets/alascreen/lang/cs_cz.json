@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "Pořizuji snímek...",
   "alascreen.chat.uploading": "Nahrávám %1$s (%2$s)...",
+  "alascreen.chat.busy": "Předchozí snímek se ještě zpracovává.",
   "alascreen.chat.uploaded": "Snímek obrazovky nahrán: ",
   "alascreen.chat.saved_local": "Uloženo také jako %1$s",
   "alascreen.chat.copied": "Odkaz zkopírován do schránky.",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "Z tohoto klienta zatím nebylo nic nahráno.",
   "alascreen.chat.list_header": "Poslední nahrané:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "K tomuto nahrání nebyl uložen token pro smazání.",
   "alascreen.button.open": "[otevřít]",
   "alascreen.button.open.hover": "Otevřít stránku v prohlížeči",
   "alascreen.button.copy_link": "[kopírovat odkaz]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s neodpověděl včas.",
   "alascreen.error.network_tls": "Zabezpečené spojení s %1$s selhalo.",
   "alascreen.error.client_internal": "Uvnitř modu se něco pokazilo. Podívej se do logu hry.",
+  "alascreen.error.no_delete_token": "K tomuto nahrání nebyl uložen token pro smazání.",
   "alascreen.error.capture_failed": "Nepodařilo se zachytit obrazovku.",
   "alascreen.error.clipboard_unavailable": "Tento systém neumí vložit obrázek do schránky.",
   "alascreen.error.clipboard_failed": "Nepodařilo se vložit obrázek do schránky.",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "Zakrýt: plný blok skryje souřadnice, jména nebo chat",
   "alascreen.annotate.crop": "Oříznout: táhněte rámeček kolem toho, co zůstane. Se Shiftem čtverec",
   "alascreen.annotate.undo": "Zpět (Ctrl+Z)",
+  "alascreen.annotate.redo": "Znovu (Ctrl+Y)",
   "alascreen.annotate.clear": "Odstranit všechny značky i oříznutí",
   "alascreen.error.annotate_failed": "Značky se nepodařilo použít. Nic nebylo odesláno ani uloženo."
 }

@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "Роблю знімок...",
   "alascreen.chat.uploading": "Завантажую %1$s (%2$s)...",
+  "alascreen.chat.busy": "Попередній скриншот ще обробляється.",
   "alascreen.chat.uploaded": "Знімок завантажено: ",
   "alascreen.chat.saved_local": "Також збережено як %1$s",
   "alascreen.chat.copied": "Посилання скопійовано в буфер обміну.",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "З цього клієнта ще нічого не завантажено.",
   "alascreen.chat.list_header": "Останні завантаження:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "Для цього завантаження не збережено токен видалення.",
   "alascreen.button.open": "[відкрити]",
   "alascreen.button.open.hover": "Відкрити сторінку в браузері",
   "alascreen.button.copy_link": "[копіювати посилання]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s не відповів вчасно.",
   "alascreen.error.network_tls": "Захищене з'єднання з %1$s не встановилося.",
   "alascreen.error.client_internal": "Внутрішня помилка мода. Загляньте в лог гри.",
+  "alascreen.error.no_delete_token": "Для цього завантаження не збережено токен видалення.",
   "alascreen.error.capture_failed": "Не вдалося зняти екран.",
   "alascreen.error.clipboard_unavailable": "Ця система не вміє класти зображення в буфер обміну.",
   "alascreen.error.clipboard_failed": "Не вдалося покласти зображення в буфер обміну.",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "Замазка: суцільний блок приховує координати, ніки або чат",
   "alascreen.annotate.crop": "Обрізання: обведіть рамкою те, що залишити. Із Shift — квадрат",
   "alascreen.annotate.undo": "Скасувати (Ctrl+Z)",
+  "alascreen.annotate.redo": "Повернути (Ctrl+Y)",
   "alascreen.annotate.clear": "Прибрати всі позначки та обрізання",
   "alascreen.error.annotate_failed": "Не вдалося накласти позначки. Нічого не надіслано й не збережено."
 }

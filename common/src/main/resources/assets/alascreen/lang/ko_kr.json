@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "촬영 중...",
   "alascreen.chat.uploading": "%1$s 업로드 중 (%2$s)...",
+  "alascreen.chat.busy": "이전 스크린샷을 아직 처리하는 중입니다.",
   "alascreen.chat.uploaded": "스크린샷을 업로드했습니다: ",
   "alascreen.chat.saved_local": "%1$s(으)로도 저장했습니다",
   "alascreen.chat.copied": "링크를 클립보드에 복사했습니다.",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "이 클라이언트에서 업로드한 항목이 아직 없습니다.",
   "alascreen.chat.list_header": "최근 업로드:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "해당 업로드의 삭제 토큰이 저장되어 있지 않습니다.",
   "alascreen.button.open": "[열기]",
   "alascreen.button.open.hover": "브라우저에서 페이지 열기",
   "alascreen.button.copy_link": "[링크 복사]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s 이(가) 제한 시간 내에 응답하지 않았습니다.",
   "alascreen.error.network_tls": "%1$s 와의 보안 연결에 실패했습니다.",
   "alascreen.error.client_internal": "모드 내부에서 오류가 발생했습니다. 게임 로그를 확인하세요.",
+  "alascreen.error.no_delete_token": "해당 업로드의 삭제 토큰이 저장되어 있지 않습니다.",
   "alascreen.error.capture_failed": "화면을 캡처할 수 없습니다.",
   "alascreen.error.clipboard_unavailable": "이 시스템은 클립보드에 이미지를 넣을 수 없습니다.",
   "alascreen.error.clipboard_failed": "이미지를 클립보드에 넣지 못했습니다.",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "가리기: 불투명한 블록으로 좌표, 이름, 채팅을 숨깁니다",
   "alascreen.annotate.crop": "자르기: 남길 부분을 테두리로 감싸세요. Shift를 누르면 정사각형",
   "alascreen.annotate.undo": "실행 취소 (Ctrl+Z)",
+  "alascreen.annotate.redo": "다시 실행 (Ctrl+Y)",
   "alascreen.annotate.clear": "모든 표시와 자르기 지우기",
   "alascreen.error.annotate_failed": "표시를 적용하지 못했습니다. 아무것도 보내거나 저장하지 않았습니다."
 }

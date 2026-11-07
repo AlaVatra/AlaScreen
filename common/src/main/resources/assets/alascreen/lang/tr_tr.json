@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "Görüntü alınıyor...",
   "alascreen.chat.uploading": "%1$s yükleniyor (%2$s)...",
+  "alascreen.chat.busy": "Önceki ekran görüntüsü hâlâ işleniyor.",
   "alascreen.chat.uploaded": "Ekran görüntüsü yüklendi: ",
   "alascreen.chat.saved_local": "Ayrıca %1$s olarak kaydedildi",
   "alascreen.chat.copied": "Bağlantı panoya kopyalandı.",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "Bu istemciden henüz hiçbir şey yüklenmedi.",
   "alascreen.chat.list_header": "Son yüklemeler:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "Bu yükleme için silme anahtarı saklanmamış.",
   "alascreen.button.open": "[aç]",
   "alascreen.button.open.hover": "Sayfayı tarayıcında aç",
   "alascreen.button.copy_link": "[bağlantıyı kopyala]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s zamanında yanıt vermedi.",
   "alascreen.error.network_tls": "%1$s ile güvenli bağlantı kurulamadı.",
   "alascreen.error.client_internal": "Modun içinde bir şeyler ters gitti. Oyun günlüğüne bak.",
+  "alascreen.error.no_delete_token": "Bu yükleme için silme anahtarı saklanmamış.",
   "alascreen.error.capture_failed": "Ekran yakalanamadı.",
   "alascreen.error.clipboard_unavailable": "Bu sistem panoya görsel koyamıyor.",
   "alascreen.error.clipboard_failed": "Görsel panoya konulamadı.",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "Kapat: düz bir blok koordinatları, adları veya sohbeti gizler",
   "alascreen.annotate.crop": "Kırp: kalacak kısmın çevresine çerçeve çizin. Shift ile kare",
   "alascreen.annotate.undo": "Geri al (Ctrl+Z)",
+  "alascreen.annotate.redo": "Yinele (Ctrl+Y)",
   "alascreen.annotate.clear": "Tüm işaretleri ve kırpmayı kaldır",
   "alascreen.error.annotate_failed": "İşaretler uygulanamadı. Hiçbir şey gönderilmedi veya kaydedilmedi."
 }

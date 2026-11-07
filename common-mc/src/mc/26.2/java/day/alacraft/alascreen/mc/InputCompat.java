@@ -30,8 +30,15 @@ public final class InputCompat {
     private InputCompat() {
     }
 
-    /** Ctrl+Z, by the letter the player sees on the key. */
+    /** Ctrl+Z, by the letter the player sees on the key. Not with Shift: that is redo. */
     public static boolean isUndo(KeyEvent event) {
-        return event.hasControlDown() && event.key() == InputConstants.KEY_Z;
+        return event.hasControlDown() && !event.hasShiftDown() && event.key() == InputConstants.KEY_Z;
+    }
+
+    /** Ctrl+Y or Ctrl+Shift+Z, by letter like undo: both spellings are common, and each is someone's habit. */
+    public static boolean isRedo(KeyEvent event) {
+        return event.hasControlDown()
+                && (event.key() == InputConstants.KEY_Y
+                || event.hasShiftDown() && event.key() == InputConstants.KEY_Z);
     }
 }

@@ -33,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * numeric key. Comments and strings are ignored, the same skeleton the colour
  * lint uses.
  */
+// @implements TC-SCR-002
 class InputCodeLintTest {
 
     private static final String ACCESSORS = "button|key|keycode|keyCode|scancode|scanCode|input|shortcutKey";

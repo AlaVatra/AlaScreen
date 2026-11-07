@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "Robię zrzut ekranu...",
   "alascreen.chat.uploading": "Wysyłanie %1$s (%2$s)...",
+  "alascreen.chat.busy": "Poprzedni zrzut jest jeszcze przetwarzany.",
   "alascreen.chat.uploaded": "Zrzut ekranu wysłany: ",
   "alascreen.chat.saved_local": "Zapisano również jako %1$s",
   "alascreen.chat.copied": "Link skopiowany do schowka.",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "Ten klient nie wysłał jeszcze niczego.",
   "alascreen.chat.list_header": "Ostatnio wysłane:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "Dla tego zrzutu nie zapisano tokenu usuwania.",
   "alascreen.button.open": "[otwórz]",
   "alascreen.button.open.hover": "Otwórz stronę w przeglądarce",
   "alascreen.button.copy_link": "[kopiuj link]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s nie odpowiedział na czas.",
   "alascreen.error.network_tls": "Bezpieczne połączenie z %1$s nie powiodło się.",
   "alascreen.error.client_internal": "Coś poszło nie tak wewnątrz moda. Sprawdź log gry.",
+  "alascreen.error.no_delete_token": "Dla tego zrzutu nie zapisano tokenu usuwania.",
   "alascreen.error.capture_failed": "Nie udało się przechwycić ekranu.",
   "alascreen.error.clipboard_unavailable": "Ten system nie potrafi umieścić obrazu w schowku.",
   "alascreen.error.clipboard_failed": "Nie udało się umieścić obrazu w schowku.",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "Zakryj: pełny blok ukrywa współrzędne, nicki lub czat",
   "alascreen.annotate.crop": "Kadrowanie: obrysuj ramką to, co zostaje. Z Shift — kwadrat",
   "alascreen.annotate.undo": "Cofnij (Ctrl+Z)",
+  "alascreen.annotate.redo": "Ponów (Ctrl+Y)",
   "alascreen.annotate.clear": "Usuń wszystkie oznaczenia i kadrowanie",
   "alascreen.error.annotate_failed": "Nie udało się nanieść oznaczeń. Nic nie zostało wysłane ani zapisane."
 }

@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * and rejected on arrival costs the player a minute and one of their rate-limit
  * slots, and the answer was knowable before the first byte left.
  */
+// @implements TC-SCR-003
 class LimitsTest {
 
     @Test

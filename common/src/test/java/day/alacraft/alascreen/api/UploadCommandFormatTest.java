@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * "unknown or incomplete command", which tells a player nothing, and the shape
  * of the command was the one thing nobody had checked.
  */
+// @implements TC-SCR-004
 class UploadCommandFormatTest {
 
     /** Mirrors {@code ScreenshotHook.uploadCommand}. */

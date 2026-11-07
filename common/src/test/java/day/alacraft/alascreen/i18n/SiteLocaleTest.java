@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * player handed an English page is being shown someone else's version of their
  * own screenshot.
  */
+// @implements TC-SCR-008
 class SiteLocaleTest {
 
     @Test

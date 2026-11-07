@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "Taking the shot...",
   "alascreen.chat.uploading": "Uploading %1$s (%2$s)...",
+  "alascreen.chat.busy": "Still working on the previous screenshot.",
   "alascreen.chat.uploaded": "Screenshot uploaded: ",
   "alascreen.chat.saved_local": "Also saved as %1$s",
   "alascreen.chat.copied": "Link copied to the clipboard.",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "Nothing has been uploaded from this client yet.",
   "alascreen.chat.list_header": "Recent uploads:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "No delete token was stored for that upload.",
   "alascreen.button.open": "[open]",
   "alascreen.button.open.hover": "Open the page in your browser",
   "alascreen.button.copy_link": "[copy link]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s did not answer in time.",
   "alascreen.error.network_tls": "The secure connection to %1$s failed.",
   "alascreen.error.client_internal": "Something went wrong inside the mod. Check the game log.",
+  "alascreen.error.no_delete_token": "No delete token was stored for that upload.",
   "alascreen.error.capture_failed": "Could not capture the screen.",
   "alascreen.error.clipboard_unavailable": "This system cannot put a picture on the clipboard.",
   "alascreen.error.clipboard_failed": "Could not put the picture on the clipboard.",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "Cover up: a solid block that hides coordinates, names or chat",
   "alascreen.annotate.crop": "Crop: drag a frame around what to keep. Shift for a square",
   "alascreen.annotate.undo": "Undo (Ctrl+Z)",
+  "alascreen.annotate.redo": "Redo (Ctrl+Y)",
   "alascreen.annotate.clear": "Remove all marks and the crop",
   "alascreen.error.annotate_failed": "Could not apply the marks. Nothing was sent or saved."
 }

@@ -1,0 +1,40 @@
+modLoader = "javafml"
+loaderVersion = "${forge_loader_version_range}"
+license = "${license}"
+
+# Client-only. A dedicated server skips a jar that says so ("client-side-only
+# mods ... They will be skipped!", ModDiscoverer in Forge 65.1.5 and 66.1.0)
+# instead of constructing the mod, whose key mapping would crash it.
+clientSideOnly = true
+
+[[mods]]
+modId = "${mod_id}"
+version = "${version}"
+displayName = "${mod_name}"
+authors = "${mod_author}"
+description = '''${description}'''
+
+# MinecraftForge has no iconFile key: the mod-list image is logoFile. NeoForge is
+# the opposite since 26.2 - do not copy keys between the two files.
+logoFile = "assets/alascreen/icon-128.png"
+logoBlur = true
+
+# Forge marks a dependency with mandatory=true; NeoForge's type="required" is not
+# a key here at all.
+[[dependencies.${mod_id}]]
+modId = "forge"
+mandatory = true
+versionRange = "[${forge_version},)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+# No [[mixins]] block: Forge does not read one (it is a NeoForge key). The mixin
+# config is named by the MixinConfigs attribute of the jar manifest, set in
+# forge/build.gradle.

@@ -7,7 +7,8 @@
 # after three platforms have a copy of it.
 #
 # Usage: verify-artifact.sh <version> [tree] [loader] [minecraft-line]
-#        tree defaults to the current directory; loader to "fabric"; the line to
+#        tree defaults to the current directory; loader to "fabric" (or neoforge,
+#        forge); the line to
 #        `mc` in gradle.properties. Every line is a file in gradle/mc/.
 #        The jar is expected at <tree>/<loader>/build/libs/alascreen-<loader>-<mc>-<version>.jar
 # Exit:  0 good, 1 something is wrong, 2 unusable input.
@@ -25,8 +26,8 @@ if [ -z "$VERSION" ]; then
 fi
 
 case "$LOADER" in
-    fabric|neoforge) ;;
-    *) echo "verify: unknown loader '$LOADER' (fabric or neoforge)" >&2; exit 2 ;;
+    fabric|neoforge|forge) ;;
+    *) echo "verify: unknown loader '$LOADER' (fabric, neoforge or forge)" >&2; exit 2 ;;
 esac
 
 cd "$TREE" || { echo "verify: cannot enter $TREE" >&2; exit 2; }
@@ -64,19 +65,25 @@ fi
 # The metadata file differs per loader, and checking the RIGHT one is the point:
 # a Fabric jar carrying neoforge.mods.toml, or the reverse, means the wrong
 # artifact was picked up somewhere - and the file name alone would not show it.
-if [ "$LOADER" = "fabric" ]; then
-    META_NAME="fabric.mod.json"
-    WRONG_NAME="neoforge.mods.toml"
-else
-    META_NAME="META-INF/neoforge.mods.toml"
-    WRONG_NAME="fabric.mod.json"
-fi
+#
+# Paths are compared WHOLE, never as substrings: META-INF/mods.toml (Forge) is the
+# tail of META-INF/neoforge.mods.toml, and "forge" is inside "neoforge" - a
+# substring test would take one loader's jar for the other's (Ala Logger 0.2.0
+# shipped a self-test that passed for exactly that reason).
+case "$LOADER" in
+    fabric)   META_NAME="fabric.mod.json";             WRONG_NAMES="META-INF/neoforge.mods.toml META-INF/mods.toml" ;;
+    neoforge) META_NAME="META-INF/neoforge.mods.toml"; WRONG_NAMES="fabric.mod.json META-INF/mods.toml" ;;
+    forge)    META_NAME="META-INF/mods.toml";          WRONG_NAMES="fabric.mod.json META-INF/neoforge.mods.toml" ;;
+esac
 
 META="$(unzip -p "$JAR" "$META_NAME" 2>/dev/null || true)"
+PATHS="$(unzip -Z1 "$JAR" 2>/dev/null | tr -d '\r' || true)"
 
-if unzip -l "$JAR" 2>/dev/null | grep -q "$WRONG_NAME"; then
-    bad "the jar carries $WRONG_NAME - this is not a $LOADER artifact"
-fi
+for WRONG_NAME in $WRONG_NAMES; do
+    if printf '%s\n' "$PATHS" | grep -qxF "$WRONG_NAME"; then
+        bad "the jar carries $WRONG_NAME - this is not a $LOADER artifact"
+    fi
+done
 
 if [ -z "$META" ]; then
     bad "$META_NAME is not in the jar"
@@ -123,9 +130,46 @@ else
             | awk '/modId *= *"minecraft"/ {f=1} f && /versionRange/ {print; exit}' \
             | sed -E 's/.*versionRange *= *"([^"]*)".*/\1/')"
         if [ "$CLAIM" = "$MC_RANGE" ]; then
-            ok "neoforge.mods.toml requires Minecraft $MC_RANGE"
+            ok "$META_NAME requires Minecraft $MC_RANGE"
         else
-            bad "neoforge.mods.toml requires Minecraft '$CLAIM', expected '$MC_RANGE'"
+            bad "$META_NAME requires Minecraft '$CLAIM', expected '$MC_RANGE'"
+        fi
+    fi
+
+    # Forge only. Two things that build fine and fail only in the game:
+    #  - clientSideOnly: without it a dedicated server constructs the mod and
+    #    crashes on its key mapping; with it the server skips the jar;
+    #  - the mixin config in the manifest: Forge does not read [[mixins]] from
+    #    mods.toml, so without MixinConfigs F2 silently stops offering [share];
+    #  - pack.mcmeta at the line's pack format: without it Forge shows a warning
+    #    screen on every launch (Ala Logger 0.2.0, found in the game).
+    if [ "$LOADER" = "forge" ]; then
+        if printf '%s\n' "$META" | tr -d '\r' | grep -qE '^[[:space:]]*clientSideOnly[[:space:]]*=[[:space:]]*true[[:space:]]*$'; then
+            ok "mods.toml declares clientSideOnly = true"
+        else
+            bad "mods.toml does not declare clientSideOnly = true - a dedicated server would crash on it"
+        fi
+
+        MANIFEST="$(unzip -p "$JAR" META-INF/MANIFEST.MF 2>/dev/null | tr -d '\r' || true)"
+        if printf '%s\n' "$MANIFEST" | grep -qxF 'MixinConfigs: alascreen.mixins.json'; then
+            ok "the manifest names the mixin config"
+        else
+            bad "the manifest does not name alascreen.mixins.json in MixinConfigs - the mixin would never apply"
+        fi
+        if printf '%s\n' "$PATHS" | grep -qxF 'alascreen.mixins.json'; then
+            ok "alascreen.mixins.json is in the jar"
+        else
+            bad "alascreen.mixins.json is missing from the jar"
+        fi
+
+        PACK_FORMAT="$(prop forge_pack_format "$LINE_FILE")"
+        PACK="$(unzip -p "$JAR" pack.mcmeta 2>/dev/null | tr -d '\r' || true)"
+        if [ -n "$PACK_FORMAT" ] \
+            && printf '%s' "$PACK" | grep -qE "\"min_format\"[[:space:]]*:[[:space:]]*$PACK_FORMAT([^0-9]|$)" \
+            && printf '%s' "$PACK" | grep -qE "\"max_format\"[[:space:]]*:[[:space:]]*$PACK_FORMAT([^0-9]|$)"; then
+            ok "pack.mcmeta at pack format $PACK_FORMAT"
+        else
+            bad "pack.mcmeta is missing or not at the line's pack format '${PACK_FORMAT:-?}' - Forge would warn on every launch"
         fi
     fi
 fi

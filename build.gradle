@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.fabric.loom) apply false
     // https://projects.neoforged.net/neoforged/moddevgradle
     alias(libs.plugins.neoforge.moddev) apply false
+    // https://plugins.gradle.org/plugin/net.minecraftforge.gradle
+    alias(libs.plugins.forge.gradle) apply false
 }
 
 // `version`, `group` and `description` are not set here on purpose: Gradle

@@ -138,7 +138,7 @@ public final class UploadService {
 
         if (!record.hasToken()) {
             return CompletableFuture.failedFuture(new ApiException(new ApiError(
-                    0, ApiErrorCode.INVALID_TOKEN, "", "No delete token was stored for that upload.",
+                    0, ApiErrorCode.NO_DELETE_TOKEN, "", "No delete token was stored for that upload.",
                     Optional.empty())));
         }
 

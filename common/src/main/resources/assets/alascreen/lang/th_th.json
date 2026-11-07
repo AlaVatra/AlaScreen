@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "กำลังถ่ายภาพหน้าจอ...",
   "alascreen.chat.uploading": "กำลังอัปโหลด %1$s (%2$s)...",
+  "alascreen.chat.busy": "ยังดำเนินการกับภาพหน้าจอก่อนหน้าอยู่",
   "alascreen.chat.uploaded": "อัปโหลดภาพหน้าจอแล้ว: ",
   "alascreen.chat.saved_local": "บันทึกไว้เป็น %1$s ด้วย",
   "alascreen.chat.copied": "คัดลอกลิงก์ไปยังคลิปบอร์ดแล้ว",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "ยังไม่มีอะไรถูกอัปโหลดจากไคลเอนต์นี้",
   "alascreen.chat.list_header": "อัปโหลดล่าสุด:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "ไม่มีโทเค็นสำหรับลบที่บันทึกไว้ของการอัปโหลดนั้น",
   "alascreen.button.open": "[เปิด]",
   "alascreen.button.open.hover": "เปิดหน้าเว็บในเบราว์เซอร์",
   "alascreen.button.copy_link": "[คัดลอกลิงก์]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s ไม่ตอบกลับภายในเวลาที่กำหนด",
   "alascreen.error.network_tls": "การเชื่อมต่อที่ปลอดภัยกับ %1$s ล้มเหลว",
   "alascreen.error.client_internal": "มีบางอย่างผิดพลาดภายในม็อด ดูที่ล็อกของเกม",
+  "alascreen.error.no_delete_token": "ไม่มีโทเค็นสำหรับลบที่บันทึกไว้ของการอัปโหลดนั้น",
   "alascreen.error.capture_failed": "จับภาพหน้าจอไม่สำเร็จ",
   "alascreen.error.clipboard_unavailable": "ระบบนี้ไม่สามารถวางรูปภาพลงคลิปบอร์ดได้",
   "alascreen.error.clipboard_failed": "วางรูปภาพลงคลิปบอร์ดไม่สำเร็จ",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "ปิดทับ: บล็อกทึบซ่อนพิกัด ชื่อ หรือแชท",
   "alascreen.annotate.crop": "ครอบตัด: ลากกรอบรอบส่วนที่ต้องการเก็บ กด Shift เพื่อได้สี่เหลี่ยมจัตุรัส",
   "alascreen.annotate.undo": "เลิกทำ (Ctrl+Z)",
+  "alascreen.annotate.redo": "ทำซ้ำ (Ctrl+Y)",
   "alascreen.annotate.clear": "ลบเครื่องหมายทั้งหมดและการครอบตัด",
   "alascreen.error.annotate_failed": "ใส่เครื่องหมายไม่สำเร็จ จึงไม่ได้ส่งหรือบันทึกสิ่งใด"
 }

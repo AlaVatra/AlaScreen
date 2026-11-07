@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * attempted — the platform split and the AppleScript command — plus the refusals
  * that must never turn into an exception.
  */
+// @implements TC-SCR-009
 class ImageClipboardTest {
 
     @Test

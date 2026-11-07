@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "正在截图...",
   "alascreen.chat.uploading": "正在上传 %1$s (%2$s)...",
+  "alascreen.chat.busy": "上一张截图仍在处理中。",
   "alascreen.chat.uploaded": "截图已上传: ",
   "alascreen.chat.saved_local": "同时另存为 %1$s",
   "alascreen.chat.copied": "链接已复制到剪贴板。",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "此客户端还没有上传过任何内容。",
   "alascreen.chat.list_header": "最近的上传:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "该上传没有保存删除令牌。",
   "alascreen.button.open": "[打开]",
   "alascreen.button.open.hover": "在浏览器中打开页面",
   "alascreen.button.copy_link": "[复制链接]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s 未能及时响应。",
   "alascreen.error.network_tls": "与 %1$s 的安全连接失败。",
   "alascreen.error.client_internal": "模组内部发生错误，请查看游戏日志。",
+  "alascreen.error.no_delete_token": "该上传没有保存删除令牌。",
   "alascreen.error.capture_failed": "无法截取画面。",
   "alascreen.error.clipboard_unavailable": "当前系统无法将图片复制到剪贴板。",
   "alascreen.error.clipboard_failed": "无法将图片复制到剪贴板。",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "遮盖：用实心块隐藏坐标、名字或聊天",
   "alascreen.annotate.crop": "裁剪：拖出方框圈住要保留的部分。按住 Shift 为正方形",
   "alascreen.annotate.undo": "撤销 (Ctrl+Z)",
+  "alascreen.annotate.redo": "重做 (Ctrl+Y)",
   "alascreen.annotate.clear": "清除所有标注和裁剪",
   "alascreen.error.annotate_failed": "无法应用标注，未发送也未保存任何内容。"
 }

@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+// @implements TC-SCR-011
 class CropTest {
 
     private static final double WIDE = 16.0 / 9.0;

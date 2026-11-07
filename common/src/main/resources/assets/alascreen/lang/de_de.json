@@ -4,6 +4,7 @@
   "alascreen.prefix": "[Ala Screen] ",
   "alascreen.chat.capturing": "Screenshot wird aufgenommen ...",
   "alascreen.chat.uploading": "%1$s wird hochgeladen (%2$s) ...",
+  "alascreen.chat.busy": "Der vorherige Screenshot wird noch bearbeitet.",
   "alascreen.chat.uploaded": "Screenshot hochgeladen: ",
   "alascreen.chat.saved_local": "Außerdem als %1$s gespeichert",
   "alascreen.chat.copied": "Link in die Zwischenablage kopiert.",
@@ -12,7 +13,6 @@
   "alascreen.chat.empty_history": "Von diesem Client wurde noch nichts hochgeladen.",
   "alascreen.chat.list_header": "Letzte Uploads:",
   "alascreen.chat.list_entry": "%1$s  -  %2$s",
-  "alascreen.chat.no_token": "Für diesen Upload wurde kein Lösch-Token gespeichert.",
   "alascreen.button.open": "[öffnen]",
   "alascreen.button.open.hover": "Die Seite im Browser öffnen",
   "alascreen.button.copy_link": "[Link kopieren]",
@@ -48,6 +48,7 @@
   "alascreen.error.network_timeout": "%1$s hat nicht rechtzeitig geantwortet.",
   "alascreen.error.network_tls": "Die gesicherte Verbindung zu %1$s ist fehlgeschlagen.",
   "alascreen.error.client_internal": "Interner Fehler der Mod. Sieh ins Spielprotokoll.",
+  "alascreen.error.no_delete_token": "Für diesen Upload wurde kein Lösch-Token gespeichert.",
   "alascreen.error.capture_failed": "Der Bildschirm konnte nicht aufgenommen werden.",
   "alascreen.error.clipboard_unavailable": "Dieses System kann kein Bild in die Zwischenablage legen.",
   "alascreen.error.clipboard_failed": "Das Bild konnte nicht in die Zwischenablage gelegt werden.",
@@ -80,6 +81,7 @@
   "alascreen.annotate.redact": "Abdecken: ein fester Block verbirgt Koordinaten, Namen oder Chat",
   "alascreen.annotate.crop": "Zuschneiden: Rahmen um das ziehen, was bleiben soll. Mit Umschalt quadratisch",
   "alascreen.annotate.undo": "Rückgängig (Strg+Z)",
+  "alascreen.annotate.redo": "Wiederherstellen (Strg+Y)",
   "alascreen.annotate.clear": "Alle Markierungen und den Zuschnitt entfernen",
   "alascreen.error.annotate_failed": "Die Markierungen konnten nicht angewendet werden. Nichts wurde gesendet oder gespeichert."
 }

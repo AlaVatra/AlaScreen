@@ -12,6 +12,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -168,6 +169,7 @@ public final class ShareController {
      */
     public void captureAndShare(Minecraft minecraft) {
         if (!busy.compareAndSet(false, true)) {
+            tellBusy(minecraft);
             return;
         }
 
@@ -401,6 +403,7 @@ public final class ShareController {
      */
     public void uploadExisting(Minecraft minecraft, String fileName) {
         if (!busy.compareAndSet(false, true)) {
+            tellBusy(minecraft);
             return;
         }
 
@@ -508,14 +511,50 @@ public final class ShareController {
         tell(minecraft, ChatFormat.info("alascreen.chat.list_header"));
 
         for (UploadRecord record : recent) {
-            tell(minecraft, Component.empty()
-                    .append(ChatFormat.detail(record.id()))
-                    .append(ChatFormat.space())
-                    .append(ChatFormat.link(record.url()))
-                    .append(ChatFormat.space())
-                    .append(ChatFormat.button("alascreen.button.delete",
-                            "alascreen.button.delete.hover", "alascreen delete " + record.id())));
+            tell(minecraft, listLine(record));
         }
+    }
+
+    /** Local time, numbers only: reads the same in all fourteen languages. */
+    private static final java.time.format.DateTimeFormatter LIST_TIME =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    /**
+     * One upload in {@code /alascreen list}: when, which shot, and what can be
+     * done with it - the same buttons as the line that announced the upload.
+     *
+     * <p>The when-and-which part opens the page too, and shows the full link on
+     * hover. The bare link used to be the whole line, and a column of ids and
+     * addresses said nothing about which screenshot was which.
+     */
+    private static Component listLine(UploadRecord record) {
+        String name = record.fileName().isBlank() ? record.id() : record.fileName();
+        String when = LIST_TIME.format(record.uploadedAt().atZone(java.time.ZoneId.systemDefault()));
+
+        MutableComponent line = Component.empty()
+                .append(Component.translatable("alascreen.chat.list_entry", when, name)
+                        .withStyle(style -> style
+                                .withColor(net.minecraft.ChatFormatting.GRAY)
+                                .withClickEvent(new net.minecraft.network.chat.ClickEvent.OpenUrl(
+                                        java.net.URI.create(record.url())))
+                                .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(
+                                        Component.literal(record.url())))))
+                .append(ChatFormat.space())
+                .append(ChatFormat.urlButton("alascreen.button.open",
+                        "alascreen.button.open.hover", record.url()))
+                .append(ChatFormat.space())
+                .append(ChatFormat.copyButton("alascreen.button.copy_link",
+                        "alascreen.button.copy_link.hover", record.url()));
+
+        // As on the upload line: without a token the site cannot be asked, and
+        // a button that cannot work is worse than none (rule 19).
+        if (record.hasToken()) {
+            line.append(ChatFormat.space())
+                    .append(ChatFormat.button("alascreen.button.delete",
+                            "alascreen.button.delete.hover", "alascreen delete " + record.id()));
+        }
+
+        return line;
     }
 
     /**
@@ -641,6 +680,16 @@ public final class ShareController {
                 .append(ChatFormat.detail("/" + usage + "  "))
                 .append(Component.translatable(descriptionKey)
                         .withStyle(net.minecraft.ChatFormatting.GRAY)));
+    }
+
+    /**
+     * A second press while a shot is still being captured or uploaded.
+     *
+     * <p>It used to do nothing at all, and a key that does nothing reads as a
+     * mod that broke. The first shot carries on untouched.
+     */
+    private void tellBusy(Minecraft minecraft) {
+        tell(minecraft, ChatFormat.info("alascreen.chat.busy"));
     }
 
     /**
