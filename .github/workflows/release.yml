@@ -39,14 +39,11 @@ jobs:
     # to that step's `if`, so the publish steps would have skipped silently
     # forever - a release that looks green and ships nothing.
     env:
-      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-      MODRINTH_PROJECT: ${{ vars.MODRINTH_PROJECT_ID }}
       CURSEFORGE_PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}
-      # Set either to 'true' as a repository variable to publish without that
-      # platform on purpose. Absent a variable, a missing token is an error
-      # rather than a skip - see "Check the publishing configuration" below.
-      SKIP_MODRINTH: ${{ vars.SKIP_MODRINTH }}
+      # Set to 'true' as a repository variable to publish without CurseForge
+      # on purpose. Absent the variable, a missing token is an error rather than
+      # a skip - see "Check the publishing configuration" below.
       SKIP_CURSEFORGE: ${{ vars.SKIP_CURSEFORGE }}
 
     steps:
@@ -66,12 +63,6 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           fail=0
-          if [ "$SKIP_MODRINTH" != "true" ]; then
-            [ -n "$MODRINTH_TOKEN" ]   || { echo "::error::MODRINTH_TOKEN is not set. Add it, or set the repository variable SKIP_MODRINTH=true to publish without Modrinth on purpose."; fail=1; }
-            [ -n "$MODRINTH_PROJECT" ] || { echo "::error::the repository variable MODRINTH_PROJECT_ID is not set"; fail=1; }
-          else
-            echo "::warning::SKIP_MODRINTH=true - this release will not reach Modrinth"
-          fi
           if [ "$SKIP_CURSEFORGE" != "true" ]; then
             [ -n "$CURSEFORGE_TOKEN" ]   || { echo "::error::CURSEFORGE_TOKEN is not set. Add it, or set the repository variable SKIP_CURSEFORGE=true to publish without CurseForge on purpose."; fail=1; }
             [ -n "$CURSEFORGE_PROJECT" ] || { echo "::error::the repository variable CURSEFORGE_PROJECT_ID is not set"; fail=1; }
@@ -189,7 +180,7 @@ jobs:
       # %(contents) is the whole message, verbatim. Do NOT rebuild it from
       # %(contents:subject) and %(contents:body): git treats the subject as the
       # first PARAGRAPH and folds its line breaks into one line, so a wrapped
-      # opening paragraph arrives on three store pages reflowed into a single
+      # opening paragraph arrives on the release pages reflowed into a single
       # long line.
       #
       # The tag is fetched again before it is read, and that is not redundant.
@@ -370,7 +361,7 @@ jobs:
           curl -sSf --retry 5 --retry-delay 15 --retry-all-errors \
             --connect-timeout 20 --max-time 180 \
             "https://api.cfwidget.com/minecraft/mc-mods/$CURSEFORGE_PROJECT" \
-            -H "User-Agent: AlaMine-Team-Org/AlaScreen-release/1.0" \
+            -H "User-Agent: AlaVatra/AlaScreen-release/1.0" \
             -o cfwidget.json
 
           if ! jq -e --arg id "$CURSEFORGE_PROJECT" \
@@ -388,7 +379,7 @@ jobs:
       # One release for every line and loader: it carries the full notes, every
       # loader's blocks included (the markers are HTML comments, so they do not
       # show), and a player picks the jar for their game from its name. The
-      # per-file changelogs on CurseForge and Modrinth are filtered per loader by
+      # per-file changelogs on CurseForge are filtered per loader by
       # notes-for-loader.sh. Not marked as a
       # prerelease even when a NeoForge file is a beta - that would take the
       # release off "latest" for the lines whose files are stable.
@@ -399,38 +390,6 @@ jobs:
           files: ${{ steps.artifact.outputs.files }}
           body_path: NOTES.md
           name: Ala Screen ${{ steps.version.outputs.version }}
-
-      # One Modrinth version per loader and line, not one version carrying
-      # several files. Modrinth attaches dependencies and game versions to a
-      # VERSION, not to a file: the Fabric build requires Fabric API while the
-      # NeoForge build does not, and each jar supports exactly one line. Hence
-      # the version number X.Y.Z+<loader>-<line>. Modrinth does not enforce
-      # unique version numbers, so the existence check below is the only thing
-      # keeping a re-run from publishing a duplicate - and it must name the
-      # line, or the first line's file would pass for the second's.
-      - name: Publish to Modrinth
-        if: startsWith(github.ref, 'refs/tags/') && inputs.dry_run != true && env.SKIP_MODRINTH != 'true'
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          curl -sSf --retry 5 --retry-delay 15 --retry-all-errors \
-            --connect-timeout 20 --max-time 180 \
-            "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT/version" \
-            -H "User-Agent: AlaMine-Team-Org/AlaScreen-release/1.0" \
-            -o modrinth_versions.json
-
-          fail=0
-          exec 3< targets.tsv
-          while IFS=$'\t' read -r -u 3 mc loader jar type; do
-            number="$VERSION+$loader-$mc"
-            if jq -e --arg v "$number" 'any(.[]; .version_number == $v)' modrinth_versions.json > /dev/null; then
-              echo "Modrinth $number is already published - skipped"
-              continue
-            fi
-            MC="$mc" JAR="$jar" VERSION_TYPE="$type" \
-              bash .github/scripts/publish-modrinth.sh "$loader" || { echo "::error::Modrinth $number did not upload"; fail=1; }
-          done
-          exit $fail
 
       # Every target in one step, and every one attempted even after another
       # failed: the log names each upload's result, and a re-run skips what

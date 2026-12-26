@@ -3,7 +3,7 @@
 # Upload one loader's jar to CurseForge.
 #
 # Called once per Minecraft line and loader, each a file under the same project.
-# Unlike Modrinth, CurseForge carries the loader in the numeric game-version list
+# CurseForge carries the loader in the numeric game-version list
 # rather than in dependencies, so the calls differ only by that list, the label in
 # the display name and the changelog.
 #

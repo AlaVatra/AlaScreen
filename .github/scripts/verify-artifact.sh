@@ -4,7 +4,7 @@
 #
 # These are the same checks the release workflow runs, available locally so a
 # broken artifact is found while it is still cheap to fix - before the tag, not
-# after three platforms have a copy of it.
+# after two platforms have a copy of it.
 #
 # Usage: verify-artifact.sh <version> [tree] [loader] [minecraft-line]
 #        tree defaults to the current directory; loader to "fabric" (or neoforge,
